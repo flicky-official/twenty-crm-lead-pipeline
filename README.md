@@ -1,3 +1,5 @@
+![License: MIT](https://img.shields.io/badge/license-MIT-6fe3f5?style=flat-square&labelColor=101318)
+
 # Twenty CRM lead pipeline
 
 Idempotent, dry-run-by-default tooling that sets up a lead pipeline on a self-hosted Twenty CRM (v2.65.1), plus an n8n intake workflow.
