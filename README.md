@@ -11,7 +11,11 @@ Idempotent, dry-run-by-default tooling that sets up a lead pipeline on a self-ho
 ## Use
 - `make dry-run` shows what would change. Nothing is written.
 - `make apply` creates the Opportunity fields (leadSource, leadScore, lastContactedAt) and the "Lead Pipeline" kanban view. Re-running skips what exists.
-- Import `workflows/lead_intake.n8n.json` into n8n. It needs `TWENTY_BASE_URL` and `TWENTY_API_KEY` as n8n environment variables.
+- n8n runs in compose on http://127.0.0.1:5680. `TWENTY_API_KEY` must be exported in your shell before `docker compose up`; it is passed through as an environment variable and never written to a file. n8n reaches Twenty at `http://server:3000`.
+- Import and publish the enquiry workflow (no API key needed):
+  `docker compose exec -T n8n n8n import:workflow --input=/workflows/enquiry-to-twenty.json`, then
+  `docker compose exec -T n8n n8n publish:workflow --id=enquiryToTwenty1`.
+- Send an enquiry: `curl -X POST -H 'Content-Type: application/json' -d '{"name":"Ada Lovelace","email":"ada@example.com"}' http://127.0.0.1:5680/webhook/enquiry`. A non-empty `website` field is treated as a honeypot.
 
 ## Test
 `make test` and `make lint`.
@@ -27,5 +31,12 @@ Results from the local demo instance (Twenty v2.65.1 at 127.0.0.1:3010, 2026-12-
 | Second `make apply` changes nothing | VERIFIED | Output was EXISTS for all 3 fields and the view; still one view |
 | Setting a group-by field makes Twenty create the view groups itself | VERIFIED | The first version added them again and produced duplicates; fixed and re-tested |
 | Kanban renders correctly in the browser | UNVERIFIED | Not looked at in the UI; `getViewFields` returned 0 fields for the view |
-| n8n workflow works | UNVERIFIED | Never imported or run |
+| n8n 2.48.8 runs in compose on 127.0.0.1:5680 | VERIFIED | `/healthz` returned 200; image tag exists (manifest found) |
+| `workflows/enquiry-to-twenty.json` imports and publishes via the container CLI (no API key) | VERIFIED | `import:workflow` and `publish:workflow` both exited 0 |
+| Valid enquiry creates a person | VERIFIED | Response `{"ok":true,"created":true}` (HTTP 200); Twenty has 1 person with that email |
+| Duplicate enquiry (same email, different case) creates no second person | VERIFIED | Response `{"ok":true,"duplicate":true}` (HTTP 200); Twenty still has exactly 1 person with that email |
+| Honeypot hit is dropped | VERIFIED | HTTP 200 `{"ok":true}`; Twenty has 0 people with that email |
+| Invalid email is rejected | VERIFIED | HTTP 400 `{"ok":false,"error":"invalid email"}`; nothing created |
+| Duplicate check is safe under two simultaneous requests | UNVERIFIED | Lookup then create is not atomic; only sequential requests were tested |
+| Old `lead_intake.n8n.json` works | UNVERIFIED | Superseded by the enquiry workflow; not run |
 | GitHub CI passes | UNVERIFIED | Never pushed or run |

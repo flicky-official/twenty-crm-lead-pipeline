@@ -67,6 +67,26 @@ services:
       - "127.0.0.1:${REDIS_PORT:-6389}:6379"
     restart: unless-stopped
 
+  # n8n 2.48.8 on loopback 5680. Reaches Twenty over the compose network.
+  # TWENTY_API_KEY is passed from the shell environment, never written to a file.
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.48.8
+    depends_on:
+      - server
+    ports:
+      - "127.0.0.1:${N8N_PORT:-5680}:5678"
+    environment:
+      N8N_HOST: 127.0.0.1
+      WEBHOOK_URL: http://127.0.0.1:${N8N_PORT:-5680}/
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      TWENTY_BASE_URL: http://server:3000
+      TWENTY_API_KEY: ${TWENTY_API_KEY:?export TWENTY_API_KEY in your shell}
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./workflows:/workflows:ro
+    restart: unless-stopped
+
 volumes:
   db-data:
   server-data:
+  n8n-data:

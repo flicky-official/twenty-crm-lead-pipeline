@@ -3,8 +3,9 @@ Goal: idempotent, dry-run-by-default tooling that sets up a lead pipeline on sel
 Works: stack runs; read-only API shapes verified live; scripts, workflow, tests (6 pass), Makefile, CI, README, LICENSE all written and committed.
 Dry runs of both scripts against the live instance work (nothing written).
 Applied to the local demo instance: 3 fields and the Lead Pipeline kanban exist; a second apply changed nothing (VERIFIED via API).
-Not verified: kanban look in the browser (view has 0 view fields), n8n workflow, GitHub CI.
-Next: open the kanban in the browser and check it; then import the n8n workflow.
+n8n 2.48.8 runs in compose (127.0.0.1:5680); workflows/enquiry-to-twenty.json imported and published; valid, duplicate, honeypot and invalid-email cases all behaved correctly (VERIFIED, README table).
+Not verified: kanban look in the browser (view has 0 view fields), concurrent duplicates, GitHub CI.
+Next: open the kanban in the browser and check it.
 Never pushed.
 
 # Goal
@@ -31,6 +32,9 @@ Nothing.
 - Setting mainGroupByFieldMetadataId makes Twenty create the groups; adding them again duplicated them. Deleted the bad view (deleteView) and fixed the script.
 - Stdlib-only Python; no new dependencies.
 - Never read .env; key only from the TWENTY_API_KEY env var.
+- Compose now needs TWENTY_API_KEY exported in the shell for any `docker compose` command (n8n service requires it).
+- Test person ada.test@example.com was created in the demo Twenty by the duplicate test.
+- n8n CLI: import:workflow then publish:workflow --id=enquiryToTwenty1 worked; no API key used.
 
 # Git state
 main, local commits only, nothing pushed.

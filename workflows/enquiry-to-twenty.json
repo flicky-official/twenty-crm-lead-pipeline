@@ -1,0 +1,81 @@
+{
+  "id": "enquiryToTwenty1",
+  "name": "Enquiry to Twenty",
+  "nodes": [
+    {
+      "parameters": {"httpMethod": "POST", "path": "enquiry", "responseMode": "responseNode", "options": {}},
+      "id": "n1", "name": "Enquiry Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 2,
+      "position": [0, 300], "webhookId": "7a1c2f0e-3b44-4d55-9a10-5e2d1c0b9a01"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || {};\nconst email = String(b.email || '').trim().toLowerCase();\nconst name = String(b.name || '').trim();\nconst honeypot = String(b.website || '').trim() !== '';\nconst emailOk = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email);\nconst parts = name.split(/\\s+/).filter(Boolean);\nreturn [{ json: { honeypot, emailOk, email, firstName: parts[0] || '', lastName: parts.slice(1).join(' ') } }];"
+      },
+      "id": "n2", "name": "Validate", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [220, 300]
+    },
+    {
+      "parameters": {"conditions": {"options": {"caseSensitive": true, "typeValidation": "loose", "version": 2}, "conditions": [{"id": "c1", "leftValue": "={{ $json.honeypot }}", "rightValue": true, "operator": {"type": "boolean", "operation": "equals"}}], "combinator": "and"}, "options": {}},
+      "id": "n3", "name": "Is Honeypot", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [440, 300]
+    },
+    {
+      "parameters": {"respondWith": "json", "responseBody": "={{ JSON.stringify({ ok: true }) }}", "options": {"responseCode": 200}},
+      "id": "n4", "name": "Respond Honeypot", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.1, "position": [660, 120]
+    },
+    {
+      "parameters": {"conditions": {"options": {"caseSensitive": true, "typeValidation": "loose", "version": 2}, "conditions": [{"id": "c2", "leftValue": "={{ $json.emailOk }}", "rightValue": true, "operator": {"type": "boolean", "operation": "equals"}}], "combinator": "and"}, "options": {}},
+      "id": "n5", "name": "Email Valid", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [660, 400]
+    },
+    {
+      "parameters": {"respondWith": "json", "responseBody": "={{ JSON.stringify({ ok: false, error: 'invalid email' }) }}", "options": {"responseCode": 400}},
+      "id": "n6", "name": "Respond Invalid", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.1, "position": [880, 520]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.TWENTY_BASE_URL }}/rest/people",
+        "sendQuery": true,
+        "queryParameters": {"parameters": [{"name": "filter", "value": "={{ 'emails.primaryEmail[eq]:\"' + $('Validate').item.json.email + '\"' }}"}]},
+        "sendHeaders": true,
+        "headerParameters": {"parameters": [{"name": "Authorization", "value": "=Bearer {{ $env.TWENTY_API_KEY }}"}]},
+        "options": {}
+      },
+      "id": "n7", "name": "Find Person", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [880, 300]
+    },
+    {
+      "parameters": {"conditions": {"options": {"caseSensitive": true, "typeValidation": "loose", "version": 2}, "conditions": [{"id": "c3", "leftValue": "={{ $json.data.people.length }}", "rightValue": 0, "operator": {"type": "number", "operation": "gt"}}], "combinator": "and"}, "options": {}},
+      "id": "n8", "name": "Already Exists", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [1100, 300]
+    },
+    {
+      "parameters": {"respondWith": "json", "responseBody": "={{ JSON.stringify({ ok: true, duplicate: true }) }}", "options": {"responseCode": 200}},
+      "id": "n9", "name": "Respond Duplicate", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.1, "position": [1320, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TWENTY_BASE_URL }}/rest/people",
+        "sendHeaders": true,
+        "headerParameters": {"parameters": [{"name": "Authorization", "value": "=Bearer {{ $env.TWENTY_API_KEY }}"}]},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: { firstName: $('Validate').item.json.firstName, lastName: $('Validate').item.json.lastName }, emails: { primaryEmail: $('Validate').item.json.email } }) }}",
+        "options": {}
+      },
+      "id": "n10", "name": "Create Person", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [1320, 400]
+    },
+    {
+      "parameters": {"respondWith": "json", "responseBody": "={{ JSON.stringify({ ok: true, created: true }) }}", "options": {"responseCode": 200}},
+      "id": "n11", "name": "Respond Created", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.1, "position": [1540, 400]
+    }
+  ],
+  "connections": {
+    "Enquiry Webhook": {"main": [[{"node": "Validate", "type": "main", "index": 0}]]},
+    "Validate": {"main": [[{"node": "Is Honeypot", "type": "main", "index": 0}]]},
+    "Is Honeypot": {"main": [[{"node": "Respond Honeypot", "type": "main", "index": 0}], [{"node": "Email Valid", "type": "main", "index": 0}]]},
+    "Email Valid": {"main": [[{"node": "Find Person", "type": "main", "index": 0}], [{"node": "Respond Invalid", "type": "main", "index": 0}]]},
+    "Find Person": {"main": [[{"node": "Already Exists", "type": "main", "index": 0}]]},
+    "Already Exists": {"main": [[{"node": "Respond Duplicate", "type": "main", "index": 0}], [{"node": "Create Person", "type": "main", "index": 0}]]},
+    "Create Person": {"main": [[{"node": "Respond Created", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {},
+  "pinData": {}
+}
