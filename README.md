@@ -52,4 +52,4 @@ Results from a local demo instance (Twenty v2.65.1 at 127.0.0.1:3010), checked o
 | Invalid email is rejected | VERIFIED | HTTP 400 `{"ok":false,"error":"invalid email"}`; nothing created |
 | Enquiry with `"marketing":"yes"` sets `marketingOptIn` true; no field, or "YES please", leaves it false; `leadStatus` is NEW | VERIFIED | Read back from the Twenty REST API after re-importing the workflow: (true, NEW), (false, NEW), (false, NEW) |
 | Duplicate check is safe under two simultaneous requests | UNVERIFIED | Lookup then create is not atomic; only sequential requests were tested |
-| GitHub CI passes | UNVERIFIED | The workflow file has not been run on GitHub yet; the same commands pass locally via `make test` and `make lint` |
+| GitHub CI passes | VERIFIED | The workflow ran green on GitHub (3 runs); the same commands also pass locally via `make test` and `make lint` |
