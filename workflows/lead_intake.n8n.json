@@ -1,0 +1,32 @@
+{
+  "name": "Lead intake to Twenty",
+  "nodes": [
+    {
+      "parameters": {"httpMethod": "POST", "path": "lead-intake", "responseMode": "onReceived"},
+      "name": "Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TWENTY_BASE_URL }}/rest/opportunities",
+        "sendHeaders": true,
+        "headerParameters": {"parameters": [{"name": "Authorization", "value": "=Bearer {{ $env.TWENTY_API_KEY }}"}]},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: $json.body.name, leadSource: $json.body.source || 'OTHER', stage: 'NEW' }) }}"
+      },
+      "name": "Create Opportunity",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "Lead Webhook": {"main": [[{"node": "Create Opportunity", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {}
+}
