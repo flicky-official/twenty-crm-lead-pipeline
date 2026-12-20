@@ -26,6 +26,46 @@ class AddFieldsTest(unittest.TestCase):
             self.assertEqual(set(opt), {"value", "label", "position", "color"})
 
 
+class PeopleFieldsTest(unittest.TestCase):
+    def test_people_field_names_and_types(self):
+        got = {f["name"]: f["type"] for f in add_fields.PEOPLE_FIELDS}
+        self.assertEqual(got, {"leadStatus": "SELECT", "nextFollowUp": "DATE", "marketingOptIn": "BOOLEAN"})
+
+    def test_lead_status_options_exact_and_ordered(self):
+        status = add_fields.PEOPLE_FIELDS[0]
+        self.assertEqual(
+            [o["value"] for o in status["options"]],
+            ["NEW", "CONTACTED", "FOLLOW_UP_DUE", "CONSULTATION_BOOKED", "CLIENT", "NOT_INTERESTED", "DO_NOT_CONTACT"],
+        )
+        self.assertEqual([o["position"] for o in status["options"]], list(range(7)))
+        self.assertEqual(status["defaultValue"], "'NEW'")
+
+    def test_marketing_opt_in_defaults_to_false(self):
+        opt_in = [f for f in add_fields.PEOPLE_FIELDS if f["name"] == "marketingOptIn"][0]
+        self.assertIs(opt_in["defaultValue"], False)
+
+    def test_people_plan_idempotent(self):
+        names = {f["name"] for f in add_fields.PEOPLE_FIELDS}
+        self.assertEqual(add_fields.plan(names, add_fields.PEOPLE_FIELDS), [])
+        self.assertEqual(len(add_fields.plan(set(), add_fields.PEOPLE_FIELDS)), 3)
+
+    def test_both_objects_are_planned(self):
+        self.assertEqual(set(add_fields.FIELDS_BY_OBJECT), {"opportunity", "person"})
+
+
+class MarketingViewTest(unittest.TestCase):
+    def test_filter_excludes_do_not_contact(self):
+        self.assertEqual(json.loads(create_views.marketing_filter_value()), ["DO_NOT_CONTACT"])
+
+    def test_marketing_view_exists_check(self):
+        self.assertTrue(create_views.view_exists([{"name": "Marketing list"}], create_views.MARKETING_VIEW_NAME))
+        self.assertFalse(create_views.view_exists([{"name": "Lead Pipeline"}], create_views.MARKETING_VIEW_NAME))
+
+    def test_field_named_raises_when_missing(self):
+        with self.assertRaises(TwentyError):
+            create_views.field_named({"nameSingular": "person", "fields": []}, "leadStatus")
+
+
 class CreateViewsTest(unittest.TestCase):
     def test_view_exists(self):
         self.assertTrue(create_views.view_exists([{"name": "Lead Pipeline"}]))

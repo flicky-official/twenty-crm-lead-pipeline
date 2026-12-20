@@ -31,6 +31,10 @@ Results from the local demo instance (Twenty v2.65.1 at 127.0.0.1:3010, 2026-12-
 | Second `make apply` changes nothing | VERIFIED | Output was EXISTS for all 3 fields and the view; still one view |
 | Setting a group-by field makes Twenty create the view groups itself | VERIFIED | The first version added them again and produced duplicates; fixed and re-tested |
 | Kanban renders correctly in the browser | VERIFIED | Confirmed visually by the maintainer: 5 columns with cards. The cards are Twenty's built-in sample data, not records created by these scripts |
+| `make apply` creates People fields `leadStatus` (SELECT, 7 options, default NEW), `nextFollowUp` (DATE), `marketingOptIn` (BOOLEAN, default false) | VERIFIED | Read back via `GET /rest/metadata/objects`: types, option order and defaults as specified |
+| `make apply` creates a "Marketing list" TABLE view on People with filter `leadStatus IS_NOT ["DO_NOT_CONTACT"]` | VERIFIED | `getViews` lists one view; `getViewFilters` returns operand `IS_NOT` and value `["DO_NOT_CONTACT"]` |
+| Second `make apply` (after adding People fields and view) changes nothing | VERIFIED | Output was EXISTS for all 6 fields and both views; still one Marketing list view |
+| "Marketing list" hides DO_NOT_CONTACT people in the browser | UNVERIFIED | Filter is stored correctly; not checked visually and no DO_NOT_CONTACT person was created |
 | n8n 2.48.8 runs in compose on 127.0.0.1:5680 | VERIFIED | `/healthz` returned 200; image tag exists (manifest found) |
 | `workflows/enquiry-to-twenty.json` imports and publishes via the container CLI (no API key) | VERIFIED | `import:workflow` and `publish:workflow` both exited 0 |
 | Valid enquiry creates a person | VERIFIED | Response `{"ok":true,"created":true}` (HTTP 200); Twenty has 1 person with that email |
