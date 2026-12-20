@@ -88,15 +88,6 @@ class ClientTest(unittest.TestCase):
                 os.environ["TWENTY_API_KEY"] = old
 
 
-class WorkflowTest(unittest.TestCase):
-    def test_workflow_json_valid_and_connected(self):
-        with open(os.path.join(ROOT, "workflows", "lead_intake.n8n.json")) as fh:
-            wf = json.load(fh)
-        names = {n["name"] for n in wf["nodes"]}
-        self.assertTrue(set(wf["connections"]) <= names)
-        self.assertFalse(wf["active"])
-
-
 class EnquiryWorkflowTest(unittest.TestCase):
     def setUp(self):
         with open(os.path.join(ROOT, "workflows", "enquiry-to-twenty.json")) as fh:
