@@ -28,7 +28,7 @@ Idempotent, dry-run-by-default tooling that sets up a lead pipeline on a self-ho
 `make test` and `make lint`.
 
 ## Status
-Results from the local demo instance (Twenty v2.65.1 at 127.0.0.1:3010, 2026-12-20). See `docs/API_SHAPES.md` for shapes.
+Results from a local demo instance (Twenty v2.65.1 at 127.0.0.1:3010), checked on 2026-12-20. See `docs/API_SHAPES.md` for shapes.
 
 | Claim | Status | Evidence |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Results from the local demo instance (Twenty v2.65.1 at 127.0.0.1:3010, 2026-12-
 | `make apply` creates a "Lead Pipeline" KANBAN view grouped by stage | VERIFIED | `getViews` shows one KANBAN view; `getViewGroups` shows exactly NEW, SCREENING, MEETING, PROPOSAL, CUSTOMER |
 | Second `make apply` changes nothing | VERIFIED | Output was EXISTS for all 3 fields and the view; still one view |
 | Setting a group-by field makes Twenty create the view groups itself | VERIFIED | The first version added them again and produced duplicates; fixed and re-tested |
-| Kanban renders correctly in the browser | VERIFIED | Confirmed visually by the maintainer: 5 columns with cards. The cards are Twenty's built-in sample data, not records created by these scripts |
+| Kanban renders correctly in the browser | VERIFIED | Checked visually in the browser: 5 columns with cards. The cards are Twenty's built-in sample data, not records created by these scripts |
 | `make apply` creates People fields `leadStatus` (SELECT, 7 options, default NEW), `nextFollowUp` (DATE), `marketingOptIn` (BOOLEAN, default false) | VERIFIED | Read back via `GET /rest/metadata/objects`: types, option order and defaults as specified |
 | `make apply` creates a "Marketing list" TABLE view on People with filter `leadStatus IS_NOT ["DO_NOT_CONTACT"]` | VERIFIED | `getViews` lists one view; `getViewFilters` returns operand `IS_NOT` and value `["DO_NOT_CONTACT"]` |
 | Second `make apply` (after adding People fields and view) changes nothing | VERIFIED | Output was EXISTS for all 6 fields and both views; still one Marketing list view |
@@ -51,4 +51,4 @@ Results from the local demo instance (Twenty v2.65.1 at 127.0.0.1:3010, 2026-12-
 | Enquiry with `"marketing":"yes"` sets `marketingOptIn` true; no field, or "YES please", leaves it false; `leadStatus` is NEW | VERIFIED | Read back from the Twenty REST API after re-importing the workflow: (true, NEW), (false, NEW), (false, NEW) |
 | Duplicate check is safe under two simultaneous requests | UNVERIFIED | Lookup then create is not atomic; only sequential requests were tested |
 | Old `lead_intake.n8n.json` works | UNVERIFIED | Superseded by the enquiry workflow; not run |
-| GitHub CI passes | UNVERIFIED | Never pushed or run |
+| GitHub CI passes | UNVERIFIED | The workflow file has not been run on GitHub yet; the same commands pass locally via `make test` and `make lint` |
