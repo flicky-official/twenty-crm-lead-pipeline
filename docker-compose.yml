@@ -1,0 +1,72 @@
+# Twenty CRM v2.65.1 (tag confirmed on Docker Hub: twentycrm/twenty).
+# Host ports avoid 3000 and 5678. Everything binds to loopback only.
+name: twenty-lead-pipeline
+
+x-twenty-env: &twenty-env
+  NODE_PORT: 3000
+  PG_DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+  REDIS_URL: redis://redis:6379
+  SERVER_URL: http://127.0.0.1:${TWENTY_PORT:-3010}
+  APP_SECRET: ${APP_SECRET}
+  STORAGE_TYPE: local
+  DISABLE_DB_MIGRATIONS: "true"
+  DISABLE_CRON_JOBS_REGISTRATION: "true"
+
+services:
+  server:
+    image: twentycrm/twenty:v2.65.1
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "127.0.0.1:${TWENTY_PORT:-3010}:3000"
+    environment:
+      <<: *twenty-env
+      DISABLE_DB_MIGRATIONS: "false"
+      DISABLE_CRON_JOBS_REGISTRATION: "false"
+    volumes:
+      - server-data:/app/packages/twenty-server/.local-storage
+    restart: unless-stopped
+
+  worker:
+    image: twentycrm/twenty:v2.65.1
+    command: ["yarn", "worker:prod"]
+    depends_on:
+      db:
+        condition: service_healthy
+      server:
+        condition: service_started
+    environment:
+      <<: *twenty-env
+    volumes:
+      - server-data:/app/packages/twenty-server/.local-storage
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5442}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6389}:6379"
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  server-data:
