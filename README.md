@@ -30,7 +30,7 @@ Results from the local demo instance (Twenty v2.65.1 at 127.0.0.1:3010, 2026-12-
 | `make apply` creates a "Lead Pipeline" KANBAN view grouped by stage | VERIFIED | `getViews` shows one KANBAN view; `getViewGroups` shows exactly NEW, SCREENING, MEETING, PROPOSAL, CUSTOMER |
 | Second `make apply` changes nothing | VERIFIED | Output was EXISTS for all 3 fields and the view; still one view |
 | Setting a group-by field makes Twenty create the view groups itself | VERIFIED | The first version added them again and produced duplicates; fixed and re-tested |
-| Kanban renders correctly in the browser | UNVERIFIED | Not looked at in the UI; `getViewFields` returned 0 fields for the view |
+| Kanban renders correctly in the browser | VERIFIED | Confirmed visually by the maintainer: 5 columns with cards. The cards are Twenty's built-in sample data, not records created by these scripts |
 | n8n 2.48.8 runs in compose on 127.0.0.1:5680 | VERIFIED | `/healthz` returned 200; image tag exists (manifest found) |
 | `workflows/enquiry-to-twenty.json` imports and publishes via the container CLI (no API key) | VERIFIED | `import:workflow` and `publish:workflow` both exited 0 |
 | Valid enquiry creates a person | VERIFIED | Response `{"ok":true,"created":true}` (HTTP 200); Twenty has 1 person with that email |
