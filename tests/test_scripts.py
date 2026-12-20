@@ -97,5 +97,42 @@ class WorkflowTest(unittest.TestCase):
         self.assertFalse(wf["active"])
 
 
+class EnquiryWorkflowTest(unittest.TestCase):
+    def setUp(self):
+        with open(os.path.join(ROOT, "workflows", "enquiry-to-twenty.json")) as fh:
+            self.wf = json.load(fh)
+        self.nodes = {n["name"]: n for n in self.wf["nodes"]}
+
+    def test_connections_reference_real_nodes(self):
+        for src, outs in self.wf["connections"].items():
+            self.assertIn(src, self.nodes)
+            for branch in outs["main"]:
+                for link in branch:
+                    self.assertIn(link["node"], self.nodes)
+
+    def test_opt_in_only_for_exact_yes(self):
+        code = self.nodes["Validate"]["parameters"]["jsCode"]
+        self.assertIn("=== 'yes'", code)
+        self.assertIn("b.marketing", code)
+
+    def test_person_payload_sends_status_and_opt_in(self):
+        body = self.nodes["Create Person"]["parameters"]["jsonBody"]
+        self.assertIn("leadStatus: 'NEW'", body)
+        self.assertIn("marketingOptIn:", body)
+
+    def test_no_secret_in_workflow(self):
+        raw = json.dumps(self.wf)
+        self.assertIn("$env.TWENTY_API_KEY", raw)
+        self.assertNotIn("eyJ", raw)
+
+
+class ArchitectureDiagramTest(unittest.TestCase):
+    def test_svg_mentions_what_is_created(self):
+        with open(os.path.join(ROOT, "docs", "architecture.svg")) as fh:
+            svg = fh.read()
+        for word in ("Marketing list", "Lead Pipeline", "leadStatus", "marketingOptIn", "DO_NOT_CONTACT"):
+            self.assertIn(word, svg)
+
+
 if __name__ == "__main__":
     unittest.main()

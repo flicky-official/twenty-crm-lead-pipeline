@@ -10,12 +10,19 @@ Idempotent, dry-run-by-default tooling that sets up a lead pipeline on a self-ho
 
 ## Use
 - `make dry-run` shows what would change. Nothing is written.
-- `make apply` creates the Opportunity fields (leadSource, leadScore, lastContactedAt) and the "Lead Pipeline" kanban view. Re-running skips what exists.
+- `make apply` creates:
+  - Opportunity fields `leadSource`, `leadScore`, `lastContactedAt` and the "Lead Pipeline" kanban view (grouped by stage).
+  - People fields `leadStatus` (NEW, CONTACTED, FOLLOW_UP_DUE, CONSULTATION_BOOKED, CLIENT, NOT_INTERESTED, DO_NOT_CONTACT), `nextFollowUp` (date) and `marketingOptIn` (boolean, default false).
+  - A "Marketing list" table view on People that excludes `DO_NOT_CONTACT`.
+
+  Re-running skips what already exists.
 - n8n runs in compose on http://127.0.0.1:5680. `TWENTY_API_KEY` must be exported in your shell before `docker compose up`; it is passed through as an environment variable and never written to a file. n8n reaches Twenty at `http://server:3000`.
 - Import and publish the enquiry workflow (no API key needed):
   `docker compose exec -T n8n n8n import:workflow --input=/workflows/enquiry-to-twenty.json`, then
   `docker compose exec -T n8n n8n publish:workflow --id=enquiryToTwenty1`.
-- Send an enquiry: `curl -X POST -H 'Content-Type: application/json' -d '{"name":"Ada Lovelace","email":"ada@example.com"}' http://127.0.0.1:5680/webhook/enquiry`. A non-empty `website` field is treated as a honeypot.
+- Send an enquiry: `curl -X POST -H 'Content-Type: application/json' -d '{"name":"Ada Lovelace","email":"ada@example.com"}' http://127.0.0.1:5680/webhook/enquiry`. A non-empty `website` field is treated as a honeypot. New people get `leadStatus` NEW, and `marketingOptIn` is set to true only when the form sends `"marketing":"yes"` (case-insensitive, exact); anything else leaves it false.
+
+![Architecture](docs/architecture.svg)
 
 ## Test
 `make test` and `make lint`.
@@ -41,6 +48,7 @@ Results from the local demo instance (Twenty v2.65.1 at 127.0.0.1:3010, 2026-12-
 | Duplicate enquiry (same email, different case) creates no second person | VERIFIED | Response `{"ok":true,"duplicate":true}` (HTTP 200); Twenty still has exactly 1 person with that email |
 | Honeypot hit is dropped | VERIFIED | HTTP 200 `{"ok":true}`; Twenty has 0 people with that email |
 | Invalid email is rejected | VERIFIED | HTTP 400 `{"ok":false,"error":"invalid email"}`; nothing created |
+| Enquiry with `"marketing":"yes"` sets `marketingOptIn` true; no field, or "YES please", leaves it false; `leadStatus` is NEW | VERIFIED | Read back from the Twenty REST API after re-importing the workflow: (true, NEW), (false, NEW), (false, NEW) |
 | Duplicate check is safe under two simultaneous requests | UNVERIFIED | Lookup then create is not atomic; only sequential requests were tested |
 | Old `lead_intake.n8n.json` works | UNVERIFIED | Superseded by the enquiry workflow; not run |
 | GitHub CI passes | UNVERIFIED | Never pushed or run |

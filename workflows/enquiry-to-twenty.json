@@ -9,7 +9,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const b = $input.first().json.body || {};\nconst email = String(b.email || '').trim().toLowerCase();\nconst name = String(b.name || '').trim();\nconst honeypot = String(b.website || '').trim() !== '';\nconst emailOk = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email);\nconst parts = name.split(/\\s+/).filter(Boolean);\nreturn [{ json: { honeypot, emailOk, email, firstName: parts[0] || '', lastName: parts.slice(1).join(' ') } }];"
+        "jsCode": "const b = $input.first().json.body || {};\nconst email = String(b.email || '').trim().toLowerCase();\nconst name = String(b.name || '').trim();\nconst honeypot = String(b.website || '').trim() !== '';\nconst emailOk = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email);\nconst parts = name.split(/\\s+/).filter(Boolean);\nconst marketingOptIn = String(b.marketing || '').trim().toLowerCase() === 'yes';\nreturn [{ json: { honeypot, emailOk, email, marketingOptIn, firstName: parts[0] || '', lastName: parts.slice(1).join(' ') } }];"
       },
       "id": "n2", "name": "Validate", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [220, 300]
     },
@@ -56,7 +56,7 @@
         "headerParameters": {"parameters": [{"name": "Authorization", "value": "=Bearer {{ $env.TWENTY_API_KEY }}"}]},
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ name: { firstName: $('Validate').item.json.firstName, lastName: $('Validate').item.json.lastName }, emails: { primaryEmail: $('Validate').item.json.email } }) }}",
+        "jsonBody": "={{ JSON.stringify({ name: { firstName: $('Validate').item.json.firstName, lastName: $('Validate').item.json.lastName }, emails: { primaryEmail: $('Validate').item.json.email }, leadStatus: 'NEW', marketingOptIn: $('Validate').item.json.marketingOptIn }) }}",
         "options": {}
       },
       "id": "n10", "name": "Create Person", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [1320, 400]

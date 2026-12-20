@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" font-family="sans-serif" font-size="13">
+  <title>Twenty CRM lead pipeline architecture</title>
+  <rect width="900" height="440" fill="#ffffff"/>
+
+  <rect x="20" y="30" width="150" height="60" rx="6" fill="#eef3ff" stroke="#3b5bdb"/>
+  <text x="95" y="55" text-anchor="middle">Web form / curl</text>
+  <text x="95" y="73" text-anchor="middle" font-size="11">name, email, marketing, website</text>
+
+  <rect x="230" y="20" width="250" height="400" rx="6" fill="#f8f9fa" stroke="#495057"/>
+  <text x="355" y="42" text-anchor="middle" font-weight="bold">n8n 2.48.8 (127.0.0.1:5680)</text>
+  <text x="355" y="58" text-anchor="middle" font-size="11">workflow: enquiry-to-twenty</text>
+
+  <rect x="250" y="75" width="210" height="44" rx="4" fill="#fff" stroke="#868e96"/>
+  <text x="355" y="94" text-anchor="middle">Webhook POST /webhook/enquiry</text>
+  <text x="355" y="110" text-anchor="middle" font-size="11">responds via Respond to Webhook</text>
+
+  <rect x="250" y="140" width="210" height="58" rx="4" fill="#fff" stroke="#868e96"/>
+  <text x="355" y="158" text-anchor="middle">Validate</text>
+  <text x="355" y="175" text-anchor="middle" font-size="11">email format, honeypot (website)</text>
+  <text x="355" y="190" text-anchor="middle" font-size="11">marketingOptIn = true only if "yes"</text>
+
+  <rect x="250" y="218" width="210" height="44" rx="4" fill="#fff" stroke="#868e96"/>
+  <text x="355" y="237" text-anchor="middle">Honeypot: 200, nothing stored</text>
+  <text x="355" y="253" text-anchor="middle" font-size="11">Invalid email: 400, nothing stored</text>
+
+  <rect x="250" y="282" width="210" height="44" rx="4" fill="#fff" stroke="#868e96"/>
+  <text x="355" y="301" text-anchor="middle">Find Person by email</text>
+  <text x="355" y="317" text-anchor="middle" font-size="11">exists: 200 duplicate, no write</text>
+
+  <rect x="250" y="346" width="210" height="58" rx="4" fill="#fff" stroke="#868e96"/>
+  <text x="355" y="365" text-anchor="middle">Create Person</text>
+  <text x="355" y="382" text-anchor="middle" font-size="11">leadStatus NEW, marketingOptIn</text>
+  <text x="355" y="396" text-anchor="middle" font-size="11">Authorization from n8n env var</text>
+
+  <rect x="560" y="20" width="320" height="400" rx="6" fill="#f8f9fa" stroke="#495057"/>
+  <text x="720" y="42" text-anchor="middle" font-weight="bold">Twenty CRM v2.65.1 (127.0.0.1:3010)</text>
+
+  <rect x="580" y="60" width="280" height="110" rx="4" fill="#fff" stroke="#868e96"/>
+  <text x="720" y="80" text-anchor="middle">People</text>
+  <text x="720" y="100" text-anchor="middle" font-size="11">fields: leadStatus (7 options), nextFollowUp,</text>
+  <text x="720" y="115" text-anchor="middle" font-size="11">marketingOptIn (default false)</text>
+  <text x="720" y="137" text-anchor="middle" font-size="11">view: Marketing list (table)</text>
+  <text x="720" y="152" text-anchor="middle" font-size="11">filter: leadStatus is not DO_NOT_CONTACT</text>
+
+  <rect x="580" y="190" width="280" height="100" rx="4" fill="#fff" stroke="#868e96"/>
+  <text x="720" y="210" text-anchor="middle">Opportunities</text>
+  <text x="720" y="230" text-anchor="middle" font-size="11">fields: leadSource, leadScore, lastContactedAt</text>
+  <text x="720" y="252" text-anchor="middle" font-size="11">view: Lead Pipeline (kanban by stage,</text>
+  <text x="720" y="267" text-anchor="middle" font-size="11">5 columns)</text>
+
+  <rect x="580" y="310" width="280" height="94" rx="4" fill="#fff3bf" stroke="#e67700"/>
+  <text x="720" y="332" text-anchor="middle">scripts/ (dry-run by default)</text>
+  <text x="720" y="352" text-anchor="middle" font-size="11">add_fields.py --apply, create_views.py --apply</text>
+  <text x="720" y="368" text-anchor="middle" font-size="11">idempotent: second run reports EXISTS only</text>
+  <text x="720" y="384" text-anchor="middle" font-size="11">uses TWENTY_API_KEY from the environment</text>
+
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#495057"/></marker></defs>
+  <line x1="170" y1="60" x2="228" y2="97" stroke="#495057" marker-end="url(#a)"/>
+  <line x1="460" y1="375" x2="578" y2="130" stroke="#495057" marker-end="url(#a)"/>
+  <line x1="460" y1="304" x2="578" y2="110" stroke="#495057" marker-end="url(#a)"/>
+  <line x1="720" y1="310" x2="720" y2="292" stroke="#e67700" marker-end="url(#a)"/>
+</svg>
