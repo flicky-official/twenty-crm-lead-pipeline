@@ -31,6 +31,11 @@ class CreateViewsTest(unittest.TestCase):
         self.assertTrue(create_views.view_exists([{"name": "Lead Pipeline"}]))
         self.assertFalse(create_views.view_exists([{"name": "Other"}]))
 
+    def test_missing_options_skips_groups_twenty_created(self):
+        opts = [{"value": "A"}, {"value": "B"}]
+        self.assertEqual(create_views.missing_options(opts, {"A", "B"}), [])
+        self.assertEqual(create_views.missing_options(opts, {"A"}), [{"value": "B"}])
+
 
 class ClientTest(unittest.TestCase):
     def test_missing_key_raises(self):

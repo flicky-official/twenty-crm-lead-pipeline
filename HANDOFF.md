@@ -2,8 +2,9 @@ PASTE BLOCK
 Goal: idempotent, dry-run-by-default tooling that sets up a lead pipeline on self-hosted Twenty CRM, plus an n8n workflow.
 Works: stack runs; read-only API shapes verified live; scripts, workflow, tests (6 pass), Makefile, CI, README, LICENSE all written and committed.
 Dry runs of both scripts against the live instance work (nothing written).
-Not verified: the real writes (--apply) and the n8n workflow have never been run.
-Next: run `make apply` when you approve writing to your instance, then check the Lead Pipeline kanban in the browser.
+Applied to the local demo instance: 3 fields and the Lead Pipeline kanban exist; a second apply changed nothing (VERIFIED via API).
+Not verified: kanban look in the browser (view has 0 view fields), n8n workflow, GitHub CI.
+Next: open the kanban in the browser and check it; then import the n8n workflow.
 Never pushed.
 
 # Goal
@@ -20,12 +21,14 @@ See paste block.
 Nothing.
 
 # Broken or unknown
-- UNVERIFIED: POST /rest/metadata/fields write, createView/createViewGroup mutations (response fields), n8n workflow, CI run on GitHub.
+- UNVERIFIED: kanban look in UI (getViewFields = 0), n8n workflow, CI run on GitHub.
+- VERIFIED writes: field create, createView, idempotent re-run. Real result in README claims table.
 - GET /rest/metadata/open-api did not return parseable JSON.
 - Kanban view may need extra view fields to look right in the UI.
 
 # Decisions and failed approaches
 - getViews takes objectMetadataId as String, not UUID! (fixed).
+- Setting mainGroupByFieldMetadataId makes Twenty create the groups; adding them again duplicated them. Deleted the bad view (deleteView) and fixed the script.
 - Stdlib-only Python; no new dependencies.
 - Never read .env; key only from the TWENTY_API_KEY env var.
 
@@ -36,7 +39,7 @@ main, local commits only, nothing pushed.
 `make test`, `make lint`.
 
 # Exact next step
-With approval, run `make apply` against the local instance, then fix any shape errors.
+Open http://127.0.0.1:3010, Opportunities, Lead Pipeline view, and check it looks right.
 
 # Do not touch
 .env

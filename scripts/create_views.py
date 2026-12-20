@@ -12,6 +12,13 @@ M_CREATE = "mutation($i: CreateViewInput!) { createView(input: $i) { id name } }
 M_GROUP = "mutation($i: CreateViewGroupInput!) { createViewGroup(input: $i) { id } }"
 
 
+Q_GROUPS = "query($v: String!) { getViewGroups(viewId: $v) { fieldValue } }"
+
+
+def missing_options(options, have):
+    return [o for o in options if o["value"] not in have]
+
+
 def view_exists(views, name=VIEW_NAME):
     return any(v["name"] == name for v in views)
 
@@ -36,7 +43,10 @@ def main(argv=None):
             "name": VIEW_NAME, "objectMetadataId": obj["id"], "icon": "IconLayoutKanban",
             "type": "KANBAN", "mainGroupByFieldMetadataId": stage["id"],
         }})["createView"]
-        for opt in stage["options"]:
+        # Twenty creates the groups itself when mainGroupByFieldMetadataId is set;
+        # only add the ones that are still missing (verified: adding all duplicated them).
+        have = {g["fieldValue"] for g in client.graphql(Q_GROUPS, {"v": created["id"]})["getViewGroups"]}
+        for opt in missing_options(stage["options"], have):
             client.graphql(M_GROUP, {"i": {
                 "viewId": created["id"], "fieldValue": opt["value"],
                 "position": opt["position"], "isVisible": True,
